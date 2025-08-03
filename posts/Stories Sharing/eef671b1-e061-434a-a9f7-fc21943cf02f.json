@@ -1,0 +1,36 @@
+{
+    "id": "eef671b1-e061-434a-a9f7-fc21943cf02f",
+    "caption": "Sample Post 2 in Stories Sharing",
+    "description": "This is a dummy post 2 for Stories Sharing.",
+    "author": "Demo User",
+    "image": "recipe.jpg",
+    "section": "Stories Sharing",
+    "upvotes": 20,
+    "comments": [
+        {
+            "user": "UserA",
+            "text": "Nice!",
+            "reply": "Thanks!"
+        },
+        {
+            "user": "UserB",
+            "text": "Interesting.",
+            "reply": "Appreciated."
+        },
+        {
+            "user": "Demo User",
+            "text": "SXED",
+            "reply": ""
+        },
+        {
+            "user": "Demo User",
+            "text": "esdxw",
+            "reply": ""
+        },
+        {
+            "user": "Demo User",
+            "text": "esdxw",
+            "reply": ""
+        }
+    ]
+}
