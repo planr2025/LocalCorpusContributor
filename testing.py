@@ -6,7 +6,6 @@ import json
 from PIL import ImageDraw, ImageFont
 
 
-
 # Directory to store all posts
 DATA_DIR = "posts"
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -17,7 +16,7 @@ SECTIONS = {
     "Proverb and Entertainment": {"desc": "Share and discuss Telugu proverbs."},
     "Desi Meme Creator": {"desc": "Create and share memes using templates."},
     "Cooking and Recipe": {"desc": "Share your favorite recipes."},
-    "Landmarks and Historical Places": {"desc": "Share and discuss historical places."}
+    "Landmarks and Historical Places": {"desc": "Share and discuss historical places."},
 }
 
 PRIMARY_COLOR = "#1E90FF"
@@ -31,7 +30,8 @@ os.makedirs(TEMPLATE_DIR, exist_ok=True)
 os.makedirs(GENERATED_DIR, exist_ok=True)
 
 st.set_page_config(page_title="Telugu Community App", layout="wide")
-st.markdown(f"""
+st.markdown(
+    f"""
     <style>
     .stApp {{
         background-color: {BG_COLOR};
@@ -85,7 +85,9 @@ st.markdown(f"""
             font-weight: 1000 !important;
         }}
     </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 
 def load_posts(section):
@@ -93,17 +95,19 @@ def load_posts(section):
     os.makedirs(path, exist_ok=True)
     posts = []
     for post_file in os.listdir(path):
-        with open(os.path.join(path, post_file), 'r') as f:
+        with open(os.path.join(path, post_file), "r") as f:
             posts.append(json.load(f))
-    posts.sort(key=lambda x: x['upvotes'], reverse=True)
+    posts.sort(key=lambda x: x["upvotes"], reverse=True)
     return posts
+
 
 def save_post(section, post):
     path = os.path.join(DATA_DIR, section)
     os.makedirs(path, exist_ok=True)
     post_id = post.get("id", str(uuid.uuid4())) + ".json"
-    with open(os.path.join(path, post_id), 'w') as f:
+    with open(os.path.join(path, post_id), "w") as f:
         json.dump(post, f)
+
 
 def add_dummy_posts():
     for section in SECTIONS:
@@ -113,49 +117,60 @@ def add_dummy_posts():
             for i in range(3):
                 post = {
                     "id": str(uuid.uuid4()),
-                    "caption": f"Sample Post {i+1} in {section}",
-                    "description": f"This is a dummy post {i+1} for {section}.",
+                    "caption": f"Sample Post {i + 1} in {section}",
+                    "description": f"This is a dummy post {i + 1} for {section}.",
                     "author": "Demo User",
                     "image": "recipe.jpg",
                     "section": section,
-                    "upvotes": (i+1) * 10,
+                    "upvotes": (i + 1) * 10,
                     "comments": [
                         {"user": "UserA", "text": "Nice!", "reply": "Thanks!"},
-                        {"user": "UserB", "text": "Interesting.", "reply": "Appreciated."}
-                    ]
+                        {
+                            "user": "UserB",
+                            "text": "Interesting.",
+                            "reply": "Appreciated.",
+                        },
+                    ],
                 }
                 save_post(section, post)
 
+
 def display_post(post):
     try:
-        st.image(post['image'], width=300)
+        st.image(post["image"], width=300)
     except:
         st.warning("Image not found, using placeholder.")
         st.image("https://via.placeholder.com/300x200.png?text=No+Image", width=300)
 
-    st.subheader(post['caption'])
-    st.write(post['description'])
+    st.subheader(post["caption"])
+    st.write(post["description"])
 
     cols = st.columns([1, 5, 1])
     with cols[0]:
         if st.button("👍", key=f"up_{post['id']}"):
-            post['upvotes'] += 1
-            save_post(post['section'], post)
+            post["upvotes"] += 1
+            save_post(post["section"], post)
     with cols[1]:
         st.write(f"**{post['upvotes']} Likes**")
     with cols[2]:
         if st.button("👎", key=f"down_{post['id']}"):
-            post['upvotes'] -= 1
-            save_post(post['section'], post)
+            post["upvotes"] -= 1
+            save_post(post["section"], post)
 
     with st.expander("View Comments"):
         st.markdown("<div class='comment-box'>", unsafe_allow_html=True)
-        for i, comment in enumerate(post['comments']):
+        for i, comment in enumerate(post["comments"]):
             if i >= 5:
                 break
-            st.markdown(f"<span style='color:{TEXT_COLOR};font-weight:600'>{comment['user']}:</span> {comment['text']}", unsafe_allow_html=True)
-            if comment['reply']:
-                st.markdown(f"<b><i>Author reply</i></b>: {comment['reply']}", unsafe_allow_html=True)
+            st.markdown(
+                f"<span style='color:{TEXT_COLOR};font-weight:600'>{comment['user']}:</span> {comment['text']}",
+                unsafe_allow_html=True,
+            )
+            if comment["reply"]:
+                st.markdown(
+                    f"<b><i>Author reply</i></b>: {comment['reply']}",
+                    unsafe_allow_html=True,
+                )
         st.markdown("</div>", unsafe_allow_html=True)
 
     # Comment input section with white background and placeholder
@@ -171,23 +186,14 @@ def display_post(post):
     col1, col2 = st.columns([8, 2])
 
     with col1:
-        text = st.text_input("",
-                            key=input_key,
-                            label_visibility="collapsed",
-                            placeholder="Write comment")
+        text = st.text_input(
+            "", key=input_key, label_visibility="collapsed", placeholder="Write comment"
+        )
 
     with col2:
-            if st.button("Post", key=f"submit_{post['id']}"):
-                post['comments'].append({"user": post['author'], "text": text, "reply": ""})
-                save_post(post['section'], post)
-
-                
-                    
-
-
-
-
-
+        if st.button("Post", key=f"submit_{post['id']}"):
+            post["comments"].append({"user": post["author"], "text": text, "reply": ""})
+            save_post(post["section"], post)
 
     st.markdown("<hr>", unsafe_allow_html=True)
 
@@ -196,7 +202,7 @@ def main():
     st.title("Telugu Community App")
     add_dummy_posts()
 
-    if 'section' not in st.session_state:
+    if "section" not in st.session_state:
         st.session_state.section = None
 
     st.markdown("## Choose a Section")
@@ -209,10 +215,7 @@ def main():
     if st.session_state.section:
         section = st.session_state.section
         st.header(section)
-        st.write(SECTIONS[section]['desc'])
-
-    
-    
+        st.write(SECTIONS[section]["desc"])
 
         with st.expander("Create a Post"):
             caption = st.text_input("Caption")
@@ -223,8 +226,10 @@ def main():
 
             if section == "Desi Meme Creator":
                 st.subheader("Select Meme Template")
-                templates = [f for f in os.listdir(TEMPLATE_DIR) if f.endswith(('.jpg', '.png'))]
-                
+                templates = [
+                    f for f in os.listdir(TEMPLATE_DIR) if f.endswith((".jpg", ".png"))
+                ]
+
                 selected_template = st.selectbox("Choose a template", templates)
 
                 if selected_template:
@@ -248,11 +253,25 @@ def main():
 
                         # Centered Top Text
                         top_w, top_h = draw.textsize(top_text, font=font)
-                        draw.text(((width - top_w) / 2, 10), top_text, fill="white", font=font, stroke_width=2, stroke_fill="black")
+                        draw.text(
+                            ((width - top_w) / 2, 10),
+                            top_text,
+                            fill="white",
+                            font=font,
+                            stroke_width=2,
+                            stroke_fill="black",
+                        )
 
                         # Centered Bottom Text
                         bottom_w, bottom_h = draw.textsize(bottom_text, font=font)
-                        draw.text(((width - bottom_w) / 2, height - bottom_h - 10), bottom_text, fill="white", font=font, stroke_width=2, stroke_fill="black")
+                        draw.text(
+                            ((width - bottom_w) / 2, height - bottom_h - 10),
+                            bottom_text,
+                            fill="white",
+                            font=font,
+                            stroke_width=2,
+                            stroke_fill="black",
+                        )
 
                         meme_filename = f"{uuid.uuid4()}.jpg"
                         meme_path = os.path.join(GENERATED_DIR, meme_filename)
@@ -264,7 +283,9 @@ def main():
                         image_path = meme_path  # for posting
 
             elif section == "Cooking and Recipe":
-                st.write("Upload your recipe image (not yet implemented). Using placeholder.")
+                st.write(
+                    "Upload your recipe image (not yet implemented). Using placeholder."
+                )
                 image_path = "recipe.jpg"
 
             if st.button("Post"):
@@ -277,7 +298,7 @@ def main():
                         "image": image_path,
                         "section": section,
                         "upvotes": 0,
-                        "comments": []
+                        "comments": [],
                     }
                     save_post(section, post)
                     st.success("Post uploaded successfully!")
@@ -288,6 +309,7 @@ def main():
         posts = load_posts(section)
         for post in posts:
             display_post(post)
+
 
 if __name__ == "__main__":
     main()
